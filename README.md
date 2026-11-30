@@ -1,22 +1,45 @@
 # Asset–Liability Management and Portfolio Optimization
 
-A Python-based academic project examining bond portfolio immunization and multi-asset allocation under portfolio constraints.
+An independent, fully reproducible Python demonstration using **synthetic inputs**. It brings together a bond asset–liability matching exercise and a constrained multi-asset allocation model. The figures and outputs in this repository come from the public example, not from any private assessment workbook.
 
-## What I did
+## Results at a glance
 
-- Built a long-term discount curve to value liability cash flows.
-- Calculated bond Macaulay and modified durations and tested whether the available bonds could match the liability duration.
-- Optimized a long-only bond portfolio subject to a 30% limit per bond.
-- Constructed an assumed covariance matrix and simulated feasible multi-asset portfolios to examine return, volatility and duration.
+| Analysis | Illustrative result | Interpretation |
+| --- | ---: | --- |
+| Liability present value | 9,004.86 | Discounted synthetic payments over 60 years |
+| Liability Macaulay duration | 22.83 years | Duration target |
+| Longest available bond duration | 19.80 years | A full duration match is infeasible in this asset universe |
+| Maximum duration with a 30% cap per bond | 18.34 years | Asset duration remains 4.49 years short |
+| Minimum-volatility multi-asset portfolio | 4.90% return / 5.77% volatility | Under the assumed inputs and constraints |
+| Maximum-Sharpe multi-asset portfolio | 5.39% return / 6.32% volatility | Sharpe ratio 0.536 at an assumed 2% risk-free rate |
 
-## Key finding
+## What the model does
 
-Full duration matching was infeasible with the bonds available in the case: the gross liability duration was approximately 29.31 years, while the longest-duration bond was approximately 18.39 years. The constrained bond portfolio reached approximately 16.97 years.
+1. Builds a simple annual discount curve by interpolating synthetic spot yields and extrapolating toward a stated long-run rate.
+2. Discounts a synthetic 60-year liability schedule and measures its present value and Macaulay duration.
+3. Generates coupon dates from each bond's maturity, prices each bond using its own assumed yield, and calculates duration from discounted cash flows.
+4. Maximizes bond-portfolio duration with long-only **market-value weights**, full investment, and a 30% single-bond cap. It checks whether asset duration can match the liability.
+5. Constructs a positive-semidefinite synthetic covariance matrix, simulates 6,000 feasible portfolios with a fixed random seed, and separately **optimizes** a constrained mean-variance frontier. It identifies minimum-volatility and maximum-Sharpe portfolios.
 
-## Model limitations
+![Illustrative constrained efficient frontier](figures/efficient_frontier.png)
 
-The long-term yield curve and cross-asset correlations rely on stated assumptions. The multi-asset frontier is an approximation based on simulated portfolios, rather than an exact optimized frontier. This is an academic modelling exercise, not an investment recommendation.
+## Run locally
 
-## Tools
+With Python 3.10 or later:
 
-Python, NumPy, pandas, SciPy, Matplotlib and Excel.
+```bash
+python -m pip install -r requirements.txt
+python src/model.py
+```
+
+The script prints the model outputs and regenerates `figures/efficient_frontier.png`. All inputs are declared in `src/model.py`; no Excel file, network connection, or proprietary data is required. The random seed is fixed at 42.
+
+## Assumptions and limitations
+
+- **Data and correlation:** All rates, cash flows, maturities, returns, volatility assumptions and factor exposures are synthetic. They are not forecasts or measured historical estimates.
+- **Bond pricing:** Cash-flow times use ACT/365.25 as an annualized approximation. Prices are simplified model dirty prices per 100 of face value; accrued interest, settlement, odd coupons and credit events are omitted.
+- **Liability and hedging:** The 30% bond cap and 60-year payment stream are illustrative. A current-value match by scaling holdings does not remove the duration gap, and a duration match alone would not ensure full cash-flow immunization.
+- **Portfolio allocation:** The frontier is solved using constrained numerical optimization; the simulated points are a visual comparison, not a uniform sample of the feasible set. Duration of the equity and real-asset categories is set to zero solely for an illustrative weighted duration proxy.
+- **Risk measure:** The Sharpe ratio uses a stated 2% risk-free assumption. Transaction costs, taxes, rebalancing and estimation error are outside the model.
+
+This is a demonstration of investment analytics methods, not an investment recommendation.
